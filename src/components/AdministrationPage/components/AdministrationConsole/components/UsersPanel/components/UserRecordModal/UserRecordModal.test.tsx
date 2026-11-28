@@ -41,4 +41,11 @@ describe('UserRecordModal', () => {
     render(<UserRecordModal user={userRow(5)} {...props()} />);
     expect(screen.getByText('Aucun service')).toBeTruthy();
   });
+
+  it('MAIR-1259 the record of an inactive (archived) account offers Modifier only', () => {
+    render(<UserRecordModal user={userRow(4, { account_status: 'inactive' })} {...props()} />);
+    expect(screen.getByRole('button', { name: /Modifier/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Suspendre|Réactiver/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Supprimer/ })).toBeNull();
+  });
 });

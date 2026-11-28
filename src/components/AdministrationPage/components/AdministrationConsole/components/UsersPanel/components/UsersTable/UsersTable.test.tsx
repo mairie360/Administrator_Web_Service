@@ -59,4 +59,13 @@ describe('UsersTable', () => {
     }
     expect(screen.getByText('user1@mairie.test').closest('[data-m360-component~="UserIdentity"]')).toBeTruthy();
   });
+
+  it('MAIR-1259 an inactive (archived) account keeps Modifier only: no Suspendre nor Supprimer, as in the artifact and the mockup', () => {
+    render(<UsersTable users={[userRow(1), userRow(2, { first_name: 'Inès', account_status: 'inactive' })]} state="default" sort="name" currentUserId={null} locked={false} emptyTitle="" {...handlers()} />);
+    const [, active, inactive] = screen.getAllByRole('row');
+    expect(inactive.textContent).toContain('Inactif');
+    const names = (row: HTMLElement) => Array.from(row.querySelectorAll('button')).map((b) => b.getAttribute('aria-label') ?? b.textContent).filter((label) => /^(Modifier|Suspendre|Réactiver|Supprimer) /.test(label ?? ''));
+    expect(names(inactive)).toEqual(['Modifier Inès Dupont']);
+    expect(names(active).map((label) => label?.split(' ')[0])).toEqual(['Modifier', 'Suspendre', 'Supprimer']);
+  });
 });
