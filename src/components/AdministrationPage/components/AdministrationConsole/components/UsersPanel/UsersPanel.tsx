@@ -211,7 +211,7 @@ export function UsersPanel({ roles, busyAction, runAction, onTotalChange, curren
           onSort={list.setSort} onOpen={(user) => setRecordId(user.id)} onEdit={openEdit}
           onToggleSuspension={toggleSuspension} onDelete={(user) => setUserToDelete(user)} />
         {usersPage.total > 0 && (
-          <Pagination className="border-t border-[var(--mairie-border)] px-4 py-2.5" page={list.page} pageSize={usersPage.page_size || USERS_PAGE_SIZE}
+          <Pagination variant="numbers" className="border-t border-[var(--mairie-border)] px-4 py-2.5" page={list.page} pageSize={usersPage.page_size || USERS_PAGE_SIZE}
             total={usersPage.total} loading={usersLoading || locked} itemsLabel="utilisateurs" label="Pagination des utilisateurs" onChange={list.goToPage} />
         )}
       </div>

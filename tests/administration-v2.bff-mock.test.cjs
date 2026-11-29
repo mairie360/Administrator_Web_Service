@@ -286,3 +286,22 @@ test('MAIR-1259 a header search still waiting is dropped when another tab is cho
   assert.equal(dom.bff.calls('/admin/users', 'GET').some(request => request.url.searchParams.has('search')), false, 'the waiting keystroke never searched');
   assert.equal(new URL(dom.window.location.href).searchParams.get('tab'), 'roles');
 });
+
+test('MAIR-1259 (29/11 pass) the users list pages with numbered buttons and jumps to a page', async t => {
+  const many = Array.from({ length: 6 }, (_, index) => user(20 + index, 'Agent', `N${index}`));
+  const dom = await administrationDom(t, { configure: seed(bff => bff.on('get', '/admin/users', request => {
+    const query = new URLSearchParams(request.url.search);
+    if (query.get('account_status') === 'active') return { body: { users: [bob], page: 1, page_size: 1, total: 20, total_pages: 20 } };
+    const current = Number(query.get('page') ?? 1);
+    return { body: { users: many, page: current, page_size: 6, total: 20, total_pages: 4 } };
+  })), expected: 'Agent N0' });
+  const nav = () => dom.document.querySelector('nav[aria-label="Pagination des utilisateurs"]');
+  await dom.waitFor(() => nav());
+  assert.equal(nav().getAttribute('data-variant'), 'numbers');
+  const pages = () => [...nav().querySelectorAll('button[aria-label^="Page "]')].map(b => b.textContent.trim());
+  assert.deepEqual(pages(), ['1', '2', '4']);
+  assert.equal(nav().querySelector('[aria-current="page"]').textContent.trim(), '1');
+  nav().querySelector('button[aria-label="Page 4"]').click();
+  await dom.waitFor(() => nav()?.querySelector('[aria-current="page"]')?.textContent.trim() === '4');
+  assert.equal(nav().querySelector('[aria-current="page"]').textContent.trim(), '4');
+});
